@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Практическая работа 8</title>
+</head>
+<body>
+    <h1>Сервер: {{ ansible_facts['hostname'] | upper }}</h1>
+    <p>Время развёртывания страницы: {{ ansible_facts['date_time']['iso8601'] }}</p>
+</body>
+</html>

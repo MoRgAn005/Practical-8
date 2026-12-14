@@ -1,0 +1,49 @@
+---
+- name: Configure Nginx web servers
+  hosts: webservers
+  become: yes
+  gather_facts: yes
+
+  tasks:
+    - name: Show server hostname
+      ansible.builtin.debug:
+        msg: "{{ ansible_facts['hostname'] }}"
+
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Configure Nginx
+      ansible.builtin.copy:
+        src: files/nginx-default.conf
+        dest: /etc/nginx/sites-available/default
+        mode: '0644'
+      notify: Reload Nginx
+
+    - name: Enable default site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/default
+        dest: /etc/nginx/sites-enabled/default
+        state: link
+      notify: Reload Nginx
+
+    - name: Update web page
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: /var/www/html/index.html
+        mode: '0644'
+
+    - name: Start Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
